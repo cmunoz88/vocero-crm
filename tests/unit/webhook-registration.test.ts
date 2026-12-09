@@ -92,11 +92,11 @@ describe("registro automático del webhook en Meta", () => {
       method: "GET",
       auth: "Bearer EAAG-token",
     });
-    // 1 · Suscripción sin cuerpo, como la documenta Meta.
+    // 1 · Suscripción con `subscribed_fields=messages` y sin override.
     expect(call(1)).toMatchObject({
       url: "https://graph.facebook.com/v26.0/111/subscribed_apps",
       method: "POST",
-      body: undefined,
+      body: { subscribed_fields: "messages" },
     });
     // 2 · Override del número, con el verify token que comprueba la ruta del
     // webhook en el handshake.

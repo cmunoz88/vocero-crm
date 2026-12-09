@@ -193,7 +193,14 @@ export async function registerWebhookForNumber(opts: {
       );
     }
     try {
-      await graphRequest(`${wabaId}/subscribed_apps`, { method: "POST", token });
+      // `subscribed_fields=messages`: sin él, en Graph v26 la suscripción puede
+      // responder `success` sin conservar la WABA y no llegar ningún mensaje.
+      // Sin `override_callback_uri`, el POST sigue limpiando el de la WABA.
+      await graphRequest(`${wabaId}/subscribed_apps`, {
+        method: "POST",
+        token,
+        body: { subscribed_fields: "messages" },
+      });
     } catch (err) {
       // 066 — Desde el 28-oct-2026 Meta responde 2388339 aquí en las cuentas
       // ya partidas: lo que hace llegar los mensajes es la Cuenta de

@@ -45,6 +45,7 @@ export type ResultadoEmbebido = {
 
 const fb = () => (window as Window & { FB?: Facebook }).FB;
 const API = "/api/settings/whatsapp/embedded";
+const AYUDA_TRAS_MS = 20_000;
 
 export function EmbeddedSignup({
   onConnected,
@@ -57,6 +58,7 @@ export function EmbeddedSignup({
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [ayuda, setAyuda] = useState(false);
   const [exito, setExito] = useState<ResultadoEmbebido | null>(null);
   const activo = useRef<Pendiente | null>(null);
   const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -80,6 +82,7 @@ export function EmbeddedSignup({
     activo.current = null;
     if (reloj.current) clearTimeout(reloj.current);
     setBusy(false);
+    setAyuda(false);
     setError(msg);
   }, []);
 
@@ -109,6 +112,7 @@ export function EmbeddedSignup({
       }
       activo.current = null;
       setBusy(false);
+      setAyuda(false);
       setPin("");
       setExito(data);
       hecho.current(data);
@@ -164,10 +168,10 @@ export function EmbeddedSignup({
     setBusy(true);
     setError("");
     setExito(null);
-    reloj.current = setTimeout(
-      () => fallar("Meta no terminó la conexión. Permite las ventanas emergentes y vuelve a intentarlo."),
-      10 * 60_000
-    );
+    // La página NUNCA cancela por tiempo: el cliente puede tardar esperando el
+    // SMS de verificación. Pasados 20 s sin noticias solo ofrece ayuda.
+    setAyuda(false);
+    reloj.current = setTimeout(() => setAyuda(true), AYUDA_TRAS_MS);
     try {
       f.login((r) => {
         if (activo.current !== p || p.enviando) return;
@@ -235,6 +239,19 @@ export function EmbeddedSignup({
               {busy ? "Completando la conexión…" : "Conectar con Meta"}
             </Button>
           </>
+        )}
+
+        {busy && ayuda && (
+          <div role="status" className="space-y-2 rounded-lg border p-3 text-muted-foreground">
+            <p>
+              Seguimos esperando a Meta. Si cerraste la ventana o no aparece, permite las
+              ventanas emergentes e inténtalo de nuevo. Si estás esperando un SMS de
+              verificación, puedes tardar todo lo que necesites.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => fallar("Conexión cancelada. Puedes volver a intentarlo.")}>
+              Cancelar y volver a intentar
+            </Button>
+          </div>
         )}
 
         {error && (

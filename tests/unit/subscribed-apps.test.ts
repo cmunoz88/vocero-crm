@@ -196,7 +196,12 @@ describe("registerWebhookForNumber — sin override (modo directo)", () => {
       appWithoutWebhook: false,
     });
 
-    expect(subscriptions()).toEqual([[`${WABA}/subscribed_apps`, { method: "POST", token: TOKEN }]]);
+    expect(subscriptions()).toEqual([
+      [
+        `${WABA}/subscribed_apps`,
+        { method: "POST", token: TOKEN, body: { subscribed_fields: "messages" } },
+      ],
+    ]);
     expect(meta.override).toBe(URL_PROPIA);
   });
 
@@ -258,10 +263,10 @@ describe("035 — «Recuperar el webhook» (forzar)", () => {
     await expect(registerWebhookForNumber({ ...opts, forzar: true })).resolves.toMatchObject({ ok: true });
 
     expect(meta.override).toBe(URL_PROPIA);
-    // Sin cuerpo: así borra Meta el override de la WABA. Si se quedara, el
-    // siguiente «Guardar» quitaría el del número.
+    // Sin `override_callback_uri`: así borra Meta el override de la WABA. Si
+    // se quedara, el siguiente «Guardar» quitaría el del número.
     expect(subscriptions()).toHaveLength(1);
-    expect(subscriptions()[0]![1].body).toBeUndefined();
+    expect(subscriptions()[0]![1].body).toEqual({ subscribed_fields: "messages" });
   });
 
   it("el log dice que se quitó, sin la ruta secreta del override", async () => {
