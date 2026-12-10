@@ -88,7 +88,7 @@ import {
   unregisterWebhookForMessagingAccount,
 } from "@/server/whatsapp/connect";
 import { cuentaDePlantillas } from "@/server/whatsapp/credentials";
-import { createTemplate, syncTemplates, TemplateError } from "@/server/whatsapp/templates";
+import { createTemplate, syncTemplates, syncTemplatesConDetalle, TemplateError } from "@/server/whatsapp/templates";
 
 const URL_PROPIA = "https://crm.ejemplo.test/api/webhooks/wa/verify-token-xyz";
 const RUTA_PROPIA = "/api/webhooks/wa/verify-token-xyz";
@@ -450,6 +450,22 @@ describe("sincronizar plantillas", () => {
     respond({ data: [], paging: { cursors: { after: "MISMO" }, next: "https://graph/next" } });
     await syncTemplates("org_1");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("dice cuántas plantillas devolvió Meta, aunque no se importe ninguna", async () => {
+    respond({ data: [] });
+    expect(await syncTemplatesConDetalle("org_1")).toEqual({ updated: 0, remote: 0 });
+    respond({
+      data: [
+        {
+          ...helloWorld,
+          id: "img_1",
+          name: "promo_imagen",
+          components: [{ type: "HEADER", format: "IMAGE" }, { type: "BODY", text: "Hola" }],
+        },
+      ],
+    });
+    expect(await syncTemplatesConDetalle("org_1")).toEqual({ updated: 0, remote: 1 });
   });
 
   it("importa hello_world aprobada y deja fuera la de encabezado con imagen", async () => {

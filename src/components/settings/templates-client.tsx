@@ -133,13 +133,19 @@ export function TemplatesClient() {
       );
       if (!silent) setSyncing(false);
       if (res?.ok) {
-        const data = (await res.json()) as { updated: number };
+        const data = (await res.json()) as { updated: number; remote?: number };
         if (!silent) {
-          setSyncMsg(
+          const deMeta =
+            data.remote === undefined
+              ? ""
+              : data.remote === 0
+                ? "Meta devolvió 0 plantillas de la cuenta conectada."
+                : `Meta devolvió ${data.remote} plantilla(s).`;
+          const cambios =
             data.updated > 0
-              ? `${data.updated} plantilla(s) actualizada(s)`
-              : "Todo al día"
-          );
+              ? `${data.updated} actualizada(s) o importada(s)`
+              : "Todo al día";
+          setSyncMsg(`${deMeta} ${cambios}`.trim());
         }
         if (!silent || data.updated > 0) void refetch();
       } else if (!silent) {

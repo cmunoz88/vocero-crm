@@ -1,6 +1,6 @@
 import { apiError, withAuth } from "@/lib/api";
 import {
-  syncTemplates,
+  syncTemplatesConDetalle,
   TemplateError,
   templateErrorStatus,
 } from "@/server/whatsapp/templates";
@@ -14,8 +14,10 @@ export const dynamic = "force-dynamic";
  */
 export const POST = withAuth(async (session) => {
   try {
-    const updated = await syncTemplates(session.organizationId);
-    return Response.json({ ok: true, updated });
+    const { updated, remote } = await syncTemplatesConDetalle(
+      session.organizationId
+    );
+    return Response.json({ ok: true, updated, remote });
   } catch (err) {
     if (err instanceof TemplateError) {
       return apiError(templateErrorStatus(err), err.code, err.message);

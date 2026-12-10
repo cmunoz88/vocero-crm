@@ -296,6 +296,17 @@ const TEMPLATE_FIELDS =
  * importadas.
  */
 export async function syncTemplates(organizationId: string): Promise<number> {
+  return (await syncTemplatesConDetalle(organizationId)).updated;
+}
+
+/**
+ * Lo mismo que `syncTemplates`, pero dice también cuántas plantillas devolvió
+ * Meta (`remote`): con 0 la cuenta consultada está vacía o el token no la ve;
+ * con N y `updated` 0, ninguna se pudo importar o ya estaban al día.
+ */
+export async function syncTemplatesConDetalle(
+  organizationId: string
+): Promise<{ updated: number; remote: number }> {
   const creds = await getCredentialsByOrg(organizationId);
   if (!creds) {
     throw new TemplateError("not_connected", "Conecta tu número de WhatsApp primero");
@@ -377,7 +388,7 @@ export async function syncTemplates(organizationId: string): Promise<number> {
       .where(eq(schema.template.id, match.id));
     updated += 1;
   }
-  return updated;
+  return { updated, remote: remotes.length };
 }
 
 /** Evento webhook `message_template_status_update` (modo directo, FR-050). */
