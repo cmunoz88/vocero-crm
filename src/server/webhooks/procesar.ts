@@ -1,5 +1,6 @@
 import type { WebhookPayload } from "@/server/inbox/webhook";
 import { processEchoesValue, processMessagesValue } from "@/server/inbox/ingest";
+import { processHistoryValue, processStateSyncValue } from "@/server/inbox/historial";
 import { processTemplateStatusValue } from "@/server/whatsapp/template-events";
 import { processMetaInstagramPayload } from "@/server/instagram/ingest";
 import { processMetaPagePayload } from "@/server/messenger/ingest";
@@ -44,6 +45,12 @@ async function procesarWhatsapp(payload: WebhookPayload): Promise<void> {
       } else if (change.field === "smb_message_echoes") {
         // 008: mensajes enviados a mano desde la app del teléfono (coexistence)
         await processEchoesValue(change.value);
+      } else if (change.field === "history") {
+        // Coexistence: historial de chats del cliente. Solo texto, sin avisos.
+        await processHistoryValue(change.value);
+      } else if (change.field === "smb_app_state_sync") {
+        // Coexistence: agenda del teléfono. Solo mejora nombres existentes.
+        await processStateSyncValue(change.value);
       } else if (change.field === "message_template_status_update") {
         await processTemplateStatusValue(entry.id ?? null, change.value);
       }

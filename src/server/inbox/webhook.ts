@@ -134,7 +134,40 @@ export type WebhookStatus = {
   errors?: { code: number; title?: string; message?: string }[];
 };
 
+/** Coexistence: un mensaje dentro de un hilo del webhook `history`. */
+export type WebhookHistoryMessage = WebhookMessage & {
+  history_context?: { status?: string };
+};
+
+export type WebhookHistoryThread = {
+  /** Teléfono del cliente; falta si solo se conoce su BSUID. */
+  id?: string;
+  context?: { wa_id?: string; user_id?: string; username?: string };
+  messages?: WebhookHistoryMessage[];
+};
+
+/** Coexistence: un lote del webhook `history` (o la negativa del cliente). */
+export type WebhookHistoryChunk = {
+  metadata?: { phase?: number; chunk_order?: number; progress?: number };
+  threads?: WebhookHistoryThread[];
+  errors?: { code?: number; title?: string; message?: string }[];
+};
+
+/** Coexistence: una entrada de la agenda del teléfono (`smb_app_state_sync`). */
+export type WebhookStateSync = {
+  type?: string;
+  action?: string;
+  contact?: {
+    full_name?: string;
+    first_name?: string;
+    phone_number?: string;
+    user_id?: string;
+  };
+};
+
 export type WebhookValue = {
+  history?: WebhookHistoryChunk[];
+  state_sync?: WebhookStateSync[];
   messaging_product?: string;
   metadata?: { display_phone_number?: string; phone_number_id?: string };
   contacts?: { profile?: { name?: string }; wa_id?: string; user_id?: string }[];
